@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}CreditSentry - Prediction Log History{% endblock %}
+
+{% block content %}
+<div class="history-container" id="prediction_history_container">
+    <div class="history-header">
+        <div>
+            <h1 style="font-size: 2.2rem; font-weight: 800; background: linear-gradient(135deg, #a78bfa 0%, #d946ef 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Prediction Log History
+            </h1>
+            <p style="color: var(--color-text-muted); font-size: 0.95rem; margin-top: 0.25rem;">
+                Historical logs of applicant risk predictions and decisions.
+            </p>
+        </div>
+        <a href="/predict" class="btn btn-primary" id="btn_new_eval">
+            <i class="fa-solid fa-plus"></i> New Assessment
+        </a>
+    </div>
+
+    <!-- Search & Filter Controls -->
+    <div class="card filters-bar" id="history_filters_bar" style="padding: 1.2rem; margin-bottom: 2rem;">
+        <div class="form-group search-input">
+            <input type="text" id="searchName" class="input-field" placeholder="Search applicant by name...">
+        </div>
+        <div class="form-group filter-select">
+            <select id="filterStatus" class="input-field">
+                <option value="ALL">All Outcomes</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Table Logs -->
+    <div class="table-wrapper" id="history_table_wrapper">
+        <table id="historyTable">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Name</th>
+                    <th>Gender</th>
+                    <th>Age</th>
+                    <th>Income</th>
+                    <th>Education</th>
+                    <th>Employed</th>
+                    <th>Risk Score</th>
+                    <th>Outcome</th>
+                </tr>
+            </thead>
+            <tbody id="historyTableBody">
+                {% if records %}
+                    {% for row in records %}
+                    <tr class="history-row" data-name="{{ row.applicant_name|lower }}" data-status="{% if row.prediction == 0 %}APPROVED{% else %}REJECTED{% endif %}">
+                        <td style="white-space: nowrap;">{{ row.timestamp }}</td>
+                        <td style="font-weight: 600;">{{ row.applicant_name }}</td>
+                        <td>{{ 'Female' if row.gender == 'F' else 'Male' }}</td>
+                        <td>{{ row.age|round(1) }} Yrs</td>
+                        <td>₹{{ "{:,.2f}".format(row.income) }}</td>
+                        <td style="max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                            {{ row.education }}
+                        </td>
+                        <td>{{ row.years_employed|round(1) }} Yrs</td>
+                        <td style="font-weight: 700;">{{ (row.probability * 100)|round(1) }}%</td>
+                        <td>
+                            {% if row.prediction == 0 %}
+                            <span class="badge badge-success">Approved</span>
+                            {% else %}
+                            <span class="badge badge-danger">Rejected</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr id="empty_state_row">
+                        <td colspan="9" style="text-align: center; color: var(--color-text-muted); padding: 3rem;">
+                            <i class="fa-solid fa-folder-open" style="font-size: 2.5rem; margin-bottom: 1rem; display: block; color: var(--color-text-muted);"></i>
+                            No prediction records found. Complete a credit card prediction analysis to log outcomes.
+                        </td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('searchName');
+        const filterSelect = document.getElementById('filterStatus');
+        const rows = document.querySelectorAll('.history-row');
+        const emptyState = document.getElementById('empty_state_row');
+
+        function filterTable() {
+            const query = searchInput.value.toLowerCase().trim();
+            const statusFilter = filterSelect.value;
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const name = row.getAttribute('data-name');
+                const status = row.getAttribute('data-status');
+                
+                const matchesSearch = name.includes(query);
+                const matchesStatus = (statusFilter === 'ALL' || status === statusFilter);
+
+                if (matchesSearch && matchesStatus) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // Handle empty state display
+            if (emptyState) {
+                if (visibleCount === 0 && rows.length > 0) {
+                    // Create temporary no matches message
+                    let noMatch = document.getElementById('no_match_row');
+                    if (!noMatch) {
+                        noMatch = document.createElement('tr');
+                        noMatch.id = 'no_match_row';
+                        noMatch.innerHTML = `<td colspan="9" style="text-align: center; color: var(--color-text-muted); padding: 2rem;">No matching prediction logs found.</td>`;
+                        document.getElementById('historyTableBody').appendChild(noMatch);
+                    }
+                } else {
+                    const noMatch = document.getElementById('no_match_row');
+                    if (noMatch) {
+                        noMatch.remove();
+                    }
+                }
+            }
+        }
+
+        searchInput.addEventListener('input', filterTable);
+        filterSelect.addEventListener('change', filterTable);
+    });
+</script>
+{% endblock %}

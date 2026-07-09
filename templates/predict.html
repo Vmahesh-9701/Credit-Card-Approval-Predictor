@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}CreditSentry - Predict Credit Card Approval{% endblock %}
+
+{% block content %}
+<div class="form-container" id="prediction_form_container">
+    <div class="form-header">
+        <h1 class="form-title">Credit Card Approval Predictor</h1>
+        <p class="form-description">Fill out the applicant's profile details below to determine approval suitability.</p>
+    </div>
+
+    {% if error %}
+    <div class="card" style="border-color: rgba(244, 63, 94, 0.4); margin-bottom: 2rem; background: rgba(244, 63, 94, 0.05); color: #fb7185; padding: 1rem 1.5rem;" id="error_alert">
+        <i class="fa-solid fa-circle-exclamation"></i> <strong>Error:</strong> {{ error }}
+    </div>
+    {% endif %}
+
+    <form action="/predict" method="POST" class="card form-grid" id="predict_form">
+        <!-- Applicant Name -->
+        <div class="form-group full-width">
+            <label for="applicant_name">Applicant Name</label>
+            <input type="text" id="applicant_name" name="applicant_name" class="input-field" placeholder="e.g., Jane Doe" required value="{{ form_data.applicant_name or '' }}">
+        </div>
+
+        <!-- Gender -->
+        <div class="form-group">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender" class="input-field" required>
+                <option value="F" {% if form_data.gender == 'F' %}selected{% endif %}>Female</option>
+                <option value="M" {% if form_data.gender == 'M' %}selected{% endif %}>Male</option>
+            </select>
+        </div>
+
+        <!-- Age in Years -->
+        <div class="form-group">
+            <label for="age">Age (Years)</label>
+            <input type="number" id="age" name="age" class="input-field" min="18" max="100" step="1" required value="{{ form_data.age or '30' }}">
+        </div>
+
+        <!-- Car Owner -->
+        <div class="form-group">
+            <label for="car_owner">Owns Car?</label>
+            <select id="car_owner" name="car_owner" class="input-field" required>
+                <option value="N" {% if form_data.car_owner == 'N' %}selected{% endif %}>No</option>
+                <option value="Y" {% if form_data.car_owner == 'Y' %}selected{% endif %}>Yes</option>
+            </select>
+        </div>
+
+        <!-- Realty Owner -->
+        <div class="form-group">
+            <label for="realty_owner">Owns Property / Realty?</label>
+            <select id="realty_owner" name="realty_owner" class="input-field" required>
+                <option value="N" {% if form_data.realty_owner == 'N' %}selected{% endif %}>No</option>
+                <option value="Y" {% if form_data.realty_owner == 'Y' %}selected{% endif %}>Yes</option>
+            </select>
+        </div>
+
+        <!-- Annual Income -->
+        <div class="form-group">
+            <label for="income">Annual Income (₹)</label>
+            <input type="number" id="income" name="income" class="input-field" min="1000" step="500" required value="{{ form_data.income or '50000' }}">
+        </div>
+
+        <!-- Income Type -->
+        <div class="form-group">
+            <label for="income_type">Income Category</label>
+            <select id="income_type" name="income_type" class="input-field" required>
+                <option value="Working" {% if form_data.income_type == 'Working' %}selected{% endif %}>Working</option>
+                <option value="Commercial associate" {% if form_data.income_type == 'Commercial associate' %}selected{% endif %}>Commercial Associate</option>
+                <option value="Pensioner" {% if form_data.income_type == 'Pensioner' %}selected{% endif %}>Pensioner</option>
+                <option value="State servant" {% if form_data.income_type == 'State servant' %}selected{% endif %}>State Servant / Govt. Employee</option>
+                <option value="Student" {% if form_data.income_type == 'Student' %}selected{% endif %}>Student</option>
+            </select>
+        </div>
+
+        <!-- Education Level -->
+        <div class="form-group">
+            <label for="education">Education Level</label>
+            <select id="education" name="education" class="input-field" required>
+                <option value="Secondary / secondary special" {% if form_data.education == 'Secondary / secondary special' %}selected{% endif %}>Secondary / High School</option>
+                <option value="Higher education" {% if form_data.education == 'Higher education' %}selected{% endif %}>Higher / University Education</option>
+                <option value="Incomplete higher" {% if form_data.education == 'Incomplete higher' %}selected{% endif %}>Incomplete Higher Education</option>
+                <option value="Lower secondary" {% if form_data.education == 'Lower secondary' %}selected{% endif %}>Lower Secondary School</option>
+                <option value="Academic degree" {% if form_data.education == 'Academic degree' %}selected{% endif %}>Academic / Ph.D Degree</option>
+            </select>
+        </div>
+
+        <!-- Family Status -->
+        <div class="form-group">
+            <label for="family_status">Marital / Family Status</label>
+            <select id="family_status" name="family_status" class="input-field" required>
+                <option value="Married" {% if form_data.family_status == 'Married' %}selected{% endif %}>Married</option>
+                <option value="Single / not married" {% if form_data.family_status == 'Single / not married' %}selected{% endif %}>Single / Not Married</option>
+                <option value="Civil marriage" {% if form_data.family_status == 'Civil marriage' %}selected{% endif %}>Civil Marriage</option>
+                <option value="Separated" {% if form_data.family_status == 'Separated' %}selected{% endif %}>Separated</option>
+                <option value="Widow" {% if form_data.family_status == 'Widow' %}selected{% endif %}>Widowed</option>
+            </select>
+        </div>
+
+        <!-- Housing Type -->
+        <div class="form-group">
+            <label for="housing_type">Housing Arrangement</label>
+            <select id="housing_type" name="housing_type" class="input-field" required>
+                <option value="House / apartment" {% if form_data.housing_type == 'House / apartment' %}selected{% endif %}>House / Apartment</option>
+                <option value="With parents" {% if form_data.housing_type == 'With parents' %}selected{% endif %}>Living With Parents</option>
+                <option value="Rented apartment" {% if form_data.housing_type == 'Rented apartment' %}selected{% endif %}>Rented Apartment</option>
+                <option value="Municipal apartment" {% if form_data.housing_type == 'Municipal apartment' %}selected{% endif %}>Municipal / Govt. Apartment</option>
+                <option value="Office apartment" {% if form_data.housing_type == 'Office apartment' %}selected{% endif %}>Office Apartment</option>
+                <option value="Co-op apartment" {% if form_data.housing_type == 'Co-op apartment' %}selected{% endif %}>Cooperative Apartment</option>
+            </select>
+        </div>
+
+        <!-- Occupation Type -->
+        <div class="form-group">
+            <label for="occupation">Occupation</label>
+            <select id="occupation" name="occupation" class="input-field" required>
+                <option value="Other" {% if form_data.occupation == 'Other' %}selected{% endif %}>Other / Not Specified</option>
+                <option value="Laborers" {% if form_data.occupation == 'Laborers' %}selected{% endif %}>Laborer</option>
+                <option value="Core staff" {% if form_data.occupation == 'Core staff' %}selected{% endif %}>Core Staff / Office</option>
+                <option value="Sales staff" {% if form_data.occupation == 'Sales staff' %}selected{% endif %}>Sales Staff</option>
+                <option value="Managers" {% if form_data.occupation == 'Managers' %}selected{% endif %}>Manager</option>
+                <option value="Drivers" {% if form_data.occupation == 'Drivers' %}selected{% endif %}>Driver</option>
+                <option value="High skill tech staff" {% if form_data.occupation == 'High skill tech staff' %}selected{% endif %}>High Skill Tech Staff</option>
+                <option value="Accountants" {% if form_data.occupation == 'Accountants' %}selected{% endif %}>Accountant</option>
+                <option value="Medicine staff" {% if form_data.occupation == 'Medicine staff' %}selected{% endif %}>Medical Staff</option>
+                <option value="Security staff" {% if form_data.occupation == 'Security staff' %}selected{% endif %}>Security Staff</option>
+                <option value="Cooking staff" {% if form_data.occupation == 'Cooking staff' %}selected{% endif %}>Cooking Staff</option>
+                <option value="Cleaning staff" {% if form_data.occupation == 'Cleaning staff' %}selected{% endif %}>Cleaning Staff</option>
+                <option value="Private service staff" {% if form_data.occupation == 'Private service staff' %}selected{% endif %}>Private Service Staff</option>
+                <option value="Low-skill Laborers" {% if form_data.occupation == 'Low-skill Laborers' %}selected{% endif %}>Low-skill Laborer</option>
+                <option value="Waiters/barmen staff" {% if form_data.occupation == 'Waiters/barmen staff' %}selected{% endif %}>Waiter / Bartender</option>
+                <option value="Secretaries" {% if form_data.occupation == 'Secretaries' %}selected{% endif %}>Secretary</option>
+                <option value="HR staff" {% if form_data.occupation == 'HR staff' %}selected{% endif %}>HR Staff</option>
+                <option value="IT staff" {% if form_data.occupation == 'IT staff' %}selected{% endif %}>IT Specialist</option>
+                <option value="Realty agents" {% if form_data.occupation == 'Realty agents' %}selected{% endif %}>Realty Agent</option>
+            </select>
+        </div>
+
+        <!-- Children Count -->
+        <div class="form-group">
+            <label for="children">Number of Children</label>
+            <input type="number" id="children" name="children" class="input-field" min="0" max="20" step="1" required value="{{ form_data.children or '0' }}">
+        </div>
+
+        <!-- Family Members -->
+        <div class="form-group">
+            <label for="family_members">Family Size / Members</label>
+            <input type="number" id="family_members" name="family_members" class="input-field" min="1" max="25" step="1" required value="{{ form_data.family_members or '1' }}">
+        </div>
+
+        <!-- Employment Status toggle -->
+        <div class="form-group">
+            <label for="employment_status">Employment Status</label>
+            <select id="employment_status" name="employment_status" class="input-field" required>
+                <option value="1" {% if form_data.employment_status == '1' or form_data.employment_status is not defined %}selected{% endif %}>Employed</option>
+                <option value="0" {% if form_data.employment_status == '0' %}selected{% endif %}>Unemployed / Retired</option>
+            </select>
+        </div>
+
+        <!-- Years Employed -->
+        <div class="form-group" id="years_employed_container">
+            <label for="years_employed">Employment Duration (Years)</label>
+            <input type="number" id="years_employed" name="years_employed" class="input-field" min="0" max="80" step="0.5" value="{{ form_data.years_employed or '2' }}">
+        </div>
+
+        <!-- Submit Button -->
+        <div class="form-group full-width">
+            <button type="submit" class="btn btn-primary btn-block" id="btn_submit_prediction">
+                <i class="fa-solid fa-magnifying-glass-chart"></i> Run Risk Prediction Analysis
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const empStatusSelect = document.getElementById('employment_status');
+        const yearsEmployedContainer = document.getElementById('years_employed_container');
+        const yearsEmployedInput = document.getElementById('years_employed');
+        const childrenInput = document.getElementById('children');
+        const familyMembersInput = document.getElementById('family_members');
+
+        function toggleYearsEmployed() {
+            if (empStatusSelect.value === '0') {
+                yearsEmployedContainer.style.opacity = '0.5';
+                yearsEmployedInput.value = '0';
+                yearsEmployedInput.readOnly = true;
+                yearsEmployedInput.removeAttribute('required');
+            } else {
+                yearsEmployedContainer.style.opacity = '1';
+                yearsEmployedInput.readOnly = false;
+                yearsEmployedInput.setAttribute('required', 'required');
+            }
+        }
+
+        // Run on load and change
+        toggleYearsEmployed();
+        empStatusSelect.addEventListener('change', toggleYearsEmployed);
+
+        // Client-side validation helper: Family size must be >= children + 1
+        document.getElementById('predict_form').addEventListener('submit', function(e) {
+            const children = parseInt(childrenInput.value) || 0;
+            const members = parseInt(familyMembersInput.value) || 1;
+            
+            if (members < children + 1) {
+                alert('Family Size must be at least children count + 1 (representing the applicant).');
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+{% endblock %}

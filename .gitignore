@@ -1,0 +1,26 @@
+# Virtual environment
+venv/
+ENV/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Dataset files (extremely large, should not be in git)
+data/application_record.csv
+data/credit_record.csv
+
+# Local SQLite databases
+*.db
+history.db
+
+# IDE settings
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln

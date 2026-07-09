@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}CreditSentry - Risk Prediction Results{% endblock %}
+
+{% block content %}
+<div class="result-container" id="prediction_result_container">
+    
+    <!-- Dynamic Decision Card -->
+    {% if prediction == 0 %}
+    <div class="card result-card approved" id="decision_card">
+        <div class="result-icon"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="result-badge">Approved</div>
+        <p class="result-message">
+            Congratulations! The applicant **{{ name }}** meets the creditworthiness standards. The credit profile presents a low risk of delinquency.
+        </p>
+        
+        <!-- Risk Gauge -->
+        <div class="gauge-wrapper" id="risk_gauge_wrapper">
+            <div class="gauge-title">Risk Index (Delinquency Prob.)</div>
+            <div class="gauge-bar-bg">
+                <div class="gauge-bar-fill" style="width: {{ (probability * 100)|round(1) }}%;"></div>
+            </div>
+            <div class="gauge-value">{{ (probability * 100)|round(1) }}%</div>
+        </div>
+    {% else %}
+    <div class="card result-card rejected" id="decision_card">
+        <div class="result-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div class="result-badge">Rejected</div>
+        <p class="result-message">
+            Application rejected. The applicant **{{ name }}** exceeds the maximum allowable credit risk threshold.
+        </p>
+        
+        <!-- Risk Gauge -->
+        <div class="gauge-wrapper" id="risk_gauge_wrapper">
+            <div class="gauge-title">Risk Index (Delinquency Prob.)</div>
+            <div class="gauge-bar-bg">
+                <div class="gauge-bar-fill" style="width: {{ (probability * 100)|round(1) }}%;"></div>
+            </div>
+            <div class="gauge-value">{{ (probability * 100)|round(1) }}%</div>
+        </div>
+    {% endif %}
+        
+        <!-- Applicant Profile Summary -->
+        <div class="report-grid" id="applicant_report_summary">
+            <div class="report-item">
+                <span class="report-label">Gender</span>
+                <span class="report-val">{{ 'Female' if gender == 'F' else 'Male' }}</span>
+            </div>
+            <div class="report-item">
+                <span class="report-label">Age</span>
+                <span class="report-val">{{ age|round(1) }} Years</span>
+            </div>
+            <div class="report-item">
+                <span class="report-label">Annual Income</span>
+                <span class="report-val">₹{{ "{:,.2f}".format(income) }}</span>
+            </div>
+            <div class="report-item">
+                <span class="report-label">Income Type</span>
+                <span class="report-val">{{ income_type }}</span>
+            </div>
+            <div class="report-item">
+                <span class="report-label">Employment Status</span>
+                <span class="report-val">{{ 'Employed' if years_employed > 0 else 'Unemployed' }}</span>
+            </div>
+            <div class="report-item">
+                <span class="report-label">Duration</span>
+                <span class="report-val">{{ years_employed|round(1) }} Years</span>
+            </div>
+            <div class="report-item">
+                <span class="report-label">Education</span>
+                <span class="report-val">{{ education }}</span>
+            </div>
+            <div class="report-item">
+                <span class="report-label">Marital Status</span>
+                <span class="report-val">{{ family_status }}</span>
+            </div>
+            <div class="report-item">
+                <span class="report-label">Housing Type</span>
+                <span class="report-val">{{ housing_type }}</span>
+            </div>
+            <div class="report-item">
+                <span class="report-label">Occupation</span>
+                <span class="report-val">{{ occupation }}</span>
+            </div>
+        </div>
+
+        <!-- Call to actions -->
+        <div style="margin-top: 2.5rem; display: flex; justify-content: center; gap: 1rem;">
+            <a href="/predict" class="btn btn-primary" id="btn_predict_again">
+                <i class="fa-solid fa-rotate-left"></i> Analyze Another Profile
+            </a>
+            <a href="/history" class="btn btn-secondary" id="btn_view_history_result">
+                <i class="fa-solid fa-list-check"></i> View History Log
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

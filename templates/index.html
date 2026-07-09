@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}CreditSentry - Credit Card Approval Analytics{% endblock %}
+
+{% block content %}
+<div class="dashboard-header" style="margin-bottom: 2.5rem; text-align: left;">
+    <h1 style="font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, #f43f5e 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        Credit Card Approval Dashboard
+    </h1>
+    <p style="color: var(--color-text-muted); font-size: 1rem; margin-top: 0.5rem;">
+        Real-time predictive analytics and risk classification for card applications.
+    </p>
+</div>
+
+<!-- Metrics Overview -->
+<div class="dashboard-metrics" id="metrics_container">
+    <div class="card metric-card info" id="metric_total_apps">
+        <div class="metric-title">Total Processed</div>
+        <div class="metric-value">{{ stats.total }}</div>
+        <div class="metric-sub"><i class="fa-solid fa-calculator"></i> Total applications assessed</div>
+    </div>
+    
+    <div class="card metric-card success" id="metric_approval_rate">
+        <div class="metric-title">Approval Rate</div>
+        <div class="metric-value">{{ stats.approval_rate }}%</div>
+        <div class="metric-sub"><i class="fa-solid fa-circle-check"></i> High confidence credit matches</div>
+    </div>
+    
+    <div class="card metric-card success" id="metric_approved">
+        <div class="metric-title">Approved Cards</div>
+        <div class="metric-value">{{ stats.approved }}</div>
+        <div class="metric-sub"><i class="fa-solid fa-thumbs-up"></i> Applications approved</div>
+    </div>
+    
+    <div class="card metric-card danger" id="metric_rejected">
+        <div class="metric-title">Rejected Cards</div>
+        <div class="metric-value">{{ stats.rejected }}</div>
+        <div class="metric-sub"><i class="fa-solid fa-thumbs-down"></i> High-risk profiles flag</div>
+    </div>
+    
+    <div class="card metric-card info" id="metric_avg_income">
+        <div class="metric-title">Avg Income</div>
+        <div class="metric-value">₹{{ "{:,.2f}".format(stats.avg_income) }}</div>
+        <div class="metric-sub"><i class="fa-solid fa-sack-dollar"></i> Annual household income average</div>
+    </div>
+</div>
+
+<!-- Analytics Charts -->
+<div class="dashboard-charts" id="charts_section">
+    <div class="card chart-card" id="chart_card_approval">
+        <div class="chart-header">
+            <h3 class="chart-title"><i class="fa-solid fa-chart-pie"></i> Credit Decision Breakdown</h3>
+        </div>
+        <div style="position: relative; height: 260px; width: 100%; display: flex; justify-content: center; align-items: center;">
+            <canvas id="approvalChart"></canvas>
+        </div>
+    </div>
+    
+    <div class="card chart-card" id="chart_card_income">
+        <div class="chart-header">
+            <h3 class="chart-title"><i class="fa-solid fa-chart-simple"></i> Income Type Distribution</h3>
+        </div>
+        <div style="position: relative; height: 260px; width: 100%; display: flex; justify-content: center; align-items: center;">
+            <canvas id="incomeTypeChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Links & System Summary -->
+<div class="card" style="margin-bottom: 2rem;" id="dashboard_info_banner">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem;">
+        <div>
+            <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem; font-family: 'Outfit', sans-serif;"><i class="fa-solid fa-shield-halved"></i> Run a Credit Risk Assessment</h3>
+            <p style="color: var(--color-text-muted); font-size: 0.95rem; max-width: 700px;">
+                Ready to analyze a new applicant? Enter their detailed demographic and financial credentials to calculate approval probabilities immediately using the trained machine learning classification model.
+            </p>
+        </div>
+        <div>
+            <a href="/predict" class="btn btn-primary" id="btn_start_prediction">
+                <i class="fa-solid fa-plus"></i> New Prediction
+            </a>
+            <a href="/history" class="btn btn-secondary" style="margin-left: 0.5rem;" id="btn_view_logs">
+                <i class="fa-solid fa-list"></i> View History Logs
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const approvedCount = {{ stats.approved }};
+        const rejectedCount = {{ stats.rejected }};
+        
+        // Handle empty dashboard data gracefully
+        const total = approvedCount + rejectedCount;
+        
+        // Data from server for Income Types
+        const incomeLabels = {{ income_labels|safe }};
+        const incomeCounts = {{ income_counts|safe }};
+        
+        // 1. Decision Breakdown Doughnut Chart
+        const ctxApproval = document.getElementById('approvalChart').getContext('2d');
+        new Chart(ctxApproval, {
+            type: 'doughnut',
+            data: {
+                labels: ['Approved', 'Rejected'],
+                datasets: [{
+                    data: total === 0 ? [1, 0] : [approvedCount, rejectedCount],
+                    backgroundColor: total === 0 ? ['rgba(255, 255, 255, 0.05)', 'transparent'] : ['rgba(16, 185, 129, 0.85)', 'rgba(244, 63, 94, 0.85)'],
+                    borderColor: total === 0 ? ['rgba(255, 255, 255, 0.1)', 'transparent'] : ['#10b981', '#f43f5e'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#9ca3af',
+                            font: { family: 'Inter', size: 12 }
+                        }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // 2. Income Type Bar Chart
+        const ctxIncome = document.getElementById('incomeTypeChart').getContext('2d');
+        new Chart(ctxIncome, {
+            type: 'bar',
+            data: {
+                labels: incomeLabels.length === 0 ? ['No Data'] : incomeLabels,
+                datasets: [{
+                    label: 'Applications',
+                    data: incomeCounts.length === 0 ? [0] : incomeCounts,
+                    backgroundColor: 'rgba(139, 92, 246, 0.6)',
+                    borderColor: '#8b5cf6',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#9ca3af', font: { family: 'Inter', size: 11 } }
+                    },
+                    y: {
+                        grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                        ticks: { 
+                            color: '#9ca3af', 
+                            font: { family: 'Inter', size: 11 },
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

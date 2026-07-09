@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Credit Card Approval Prediction System powered by advanced classification Machine Learning models and SQLite history logs.">
+    <title>{% block title %}Credit Card Approval System{% endblock %}</title>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js for beautiful dashboard metrics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Sticky Glass Navbar -->
+    <nav class="navbar" id="navbar_main">
+        <a href="/" class="nav-brand" id="brand_logo">
+            <i class="fa-solid fa-credit-card"></i> CreditSentry
+        </a>
+        <div class="nav-links" id="nav_links_container">
+            <a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}" id="nav_link_dashboard">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </a>
+            <a href="/predict" class="nav-link {% if request.path == '/predict' %}active{% endif %}" id="nav_link_predict">
+                <i class="fa-solid fa-user-plus"></i> Predict Approval
+            </a>
+            <a href="/history" class="nav-link {% if request.path == '/history' %}active{% endif %}" id="nav_link_history">
+                <i class="fa-solid fa-clock-rotate-left"></i> Prediction History
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Dynamic Content Wrapper -->
+    <main class="main-content" id="main_content_wrapper">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Premium Footer -->
+    <footer id="footer_main">
+        <p>&copy; 2026 CreditSentry. Powered by **Machine Learning** (Random Forest/XGBoost) and **IBM Cloud** technologies.</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
